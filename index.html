@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kartu Flash Huruf & Kata</title>
+    <!-- Memuat Tailwind CSS untuk styling yang responsif dan cantik -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Menggunakan font Inter untuk tampilan yang bersih */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0fdf4; /* Warna hijau muda pastel */
+        }
+        .flashcard-content {
+            min-height: 400px; 
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-around;
+            padding: 1.5rem;
+        }
+        /* Penyesuaian font besar untuk huruf (sekarang huruf kecil) */
+        #main-letter {
+            font-size: 8rem; 
+            line-height: 1;
+        }
+        .example-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 0.5rem;
+            flex: 1; 
+            cursor: pointer;
+            transition: background-color 0.2s;
+            border-radius: 0.5rem;
+            margin: 0 0.25rem;
+        }
+        .example-box:hover {
+            background-color: #fef3c7; /* yellow-100 */
+        }
+        .emoji-display {
+            font-size: 3.5rem;
+            margin-bottom: 0.25rem;
+        }
+        .word-text { 
+            font-weight: bold;
+            font-size: 1.1rem;
+            line-height: 1.2;
+            color: #1f2937; /* Gray-800 */
+        }
+        /* Style untuk tombol huruf di mode Alfabet */
+        .alphabet-button {
+            width: 100%;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: 900;
+            color: #3b82f6; /* blue-500 */
+            background-color: #eff6ff; /* blue-50 */
+            border: 2px solid #93c5fd; /* blue-300 */
+            border-radius: 0.5rem;
+            transition: transform 0.1s, background-color 0.2s;
+        }
+        .alphabet-button:hover {
+            background-color: #dbeafe; /* blue-100 */
+            transform: scale(1.05);
+        }
+        
+        /* Penyesuaian untuk tampilan mobile */
+        @media (max-width: 640px) {
+            #main-letter {
+                font-size: 5rem;
+            }
+            .emoji-display {
+                font-size: 2.5rem;
+            }
+            .word-text {
+                font-size: 0.9rem;
+            }
+            .flashcard-content {
+                min-height: 300px;
+                padding: 1rem;
+            }
+            .alphabet-button {
+                 font-size: 1.5rem;
+                 height: 40px;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div id="app" class="w-full max-w-lg bg-white p-6 md:p-8 rounded-2xl shadow-xl border-4 border-red-500/50">
+
+        <!-- Header Aplikasi -->
+        <header class="text-center mb-6">
+            <h1 class="text-3xl md:text-4xl font-extrabold text-red-700">
+                🅰️ Belajar Huruf & Kata
+            </h1>
+        </header>
+        
+        <!-- Pilihan Mode Aplikasi -->
+        <div class="flex justify-center mb-6 space-x-2 bg-gray-100 p-2 rounded-xl">
+            <button id="mode-flashcard-btn" onclick="setMode('FLASHCARD')" class="px-4 py-2 text-sm md:text-base font-bold rounded-lg transition duration-150 shadow-md bg-red-500 text-white">
+                Kartu Flash
+            </button>
+            <button id="mode-alphabet-btn" onclick="setMode('ALPHABET')" class="px-4 py-2 text-sm md:text-base font-bold rounded-lg transition duration-150 hover:bg-red-200 text-red-700">
+                Semua Huruf (A-Z)
+            </button>
+        </div>
+
+        <!-- Area Game Utama -->
+        <main>
+            
+            <!-- MODE KARTU FLASH -->
+            <div id="flashcard-view">
+                <!-- Pilihan Bahasa (Hanya muncul di mode Flashcard) -->
+                <div class="flex justify-center items-center mb-4 space-x-2">
+                    <button id="lang-id-btn" onclick="setLanguage('ID')" class="px-4 py-2 text-sm md:text-base font-bold rounded-lg transition duration-150 shadow-md bg-red-500 text-white">
+                        Bahasa Indonesia
+                    </button>
+                    <button id="lang-en-btn" onclick="setLanguage('EN')" class="px-4 py-2 text-sm md:text-base font-bold rounded-lg transition duration-150 hover:bg-red-200 text-red-700">
+                        English
+                    </button>
+                </div>
+                <!-- Instruksi Flashcard -->
+                <p class="text-lg text-gray-600 text-center mt-2 font-semibold mb-4">
+                    Klik gambar atau tombol navigasi!
+                </p>
+
+                <!-- Kartu Flash Utama -->
+                <div id="flashcard" class="flashcard-content bg-yellow-100 rounded-2xl shadow-lg border-4 border-yellow-300">
+                    
+                    <!-- Huruf Utama (a, b, c...) -->
+                    <p id="main-letter" class="font-black text-red-600 transition-transform duration-300 mb-4">
+                        a
+                    </p>
+
+                    <!-- Kontainer 3 Contoh -->
+                    <div id="examples-container" class="flex justify-around w-full mt-4">
+                        <!-- Konten contoh akan di-render di sini -->
+                    </div>
+                </div>
+
+                <!-- Tombol Navigasi (Back - Next) -->
+                <div class="flex justify-between space-x-4 mt-6">
+                    <button id="back-button" onclick="navigateCard(-1)" class="w-1/2 py-3 bg-gray-400 hover:bg-gray-500 text-white font-bold rounded-xl shadow-lg transition duration-200 focus:outline-none focus:ring-4 focus:ring-gray-300">
+                        ⬅️ Kembali
+                    </button>
+                    <button id="next-button" onclick="navigateCard(1)" class="w-1/2 py-3 bg-blue-500 hover:bg-blue-600 text-white font-bold rounded-xl shadow-lg transition duration-200 focus:outline-none focus:ring-4 focus:ring-blue-300">
+                        Lanjut ➡️
+                    </button>
+                </div>
+            </div>
+
+            <!-- MODE SEMUA HURUF (ALPHABET MENU) -->
+            <div id="alphabet-menu-view" class="hidden">
+                <p class="text-lg font-bold text-blue-700 mb-4 text-center p-2 rounded-lg bg-blue-100/50">
+                    Klik huruf untuk mendengar vokalnya (a-z).
+                </p>
+                <div id="alphabet-grid" class="grid grid-cols-5 sm:grid-cols-6 gap-3 p-4 bg-white rounded-xl shadow-inner border border-blue-200">
+                    <!-- Huruf a-z akan di-render di sini oleh JavaScript -->
+                </div>
+            </div>
+            
+        </main>
+
+        <!-- Area Suara (Dipakai di kedua mode) -->
+        <div class="text-center mt-6 p-3 bg-red-100 rounded-xl shadow-md">
+            <p id="sound-feedback" class="text-xl font-bold text-red-700">
+                Ayo Mulai!
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Data bank untuk Kartu Flash (26 huruf a-z)
+        // Catatan: Jika gambar (emoji) berbeda antara ID dan EN, kami menggunakan image_id dan image_en.
+        const flashcardData = [
+            { 
+                letter: 'a', 
+                examples: [
+                    { word_id: 'apel', word_en: 'apple', image_id: '🍎', image_en: '🍎', sound_id: 'a-p-e-l, apel', sound_en: 'apple' },
+                    { word_id: 'anjing', word_en: 'dog', image_id: '🐶', image_en: '🐶', sound_id: 'a-n-j-i-n-g, anjing', sound_en: 'dog' },
+                    { word_id: 'ayam', word_en: 'ant', image_id: '🐔', image_en: '🐜', sound_id: 'a-y-a-m, ayam', sound_en: 'ant' } 
+                ]
+            },
+            { letter: 'b', examples: [
+                { word_id: 'bola', word_en: 'ball', image_id: '⚽', image_en: '⚽', sound_id: 'b-o-l-a, bola', sound_en: 'ball' }, 
+                { word_id: 'burung', word_en: 'bird', image_id: '🐦', image_en: '🐦', sound_id: 'b-u-r-u-n-g, burung', sound_en: 'bird' }, 
+                { word_id: 'boneka', word_en: 'bear', image_id: '🧸', image_en: '🐻', sound_id: 'b-o-n-e-k-a, boneka', sound_en: 'bear' }
+            ] }, 
+            { letter: 'c', examples: [
+                { word_id: 'cicak', word_en: 'cat', image_id: '🦎', image_en: '🐱', sound_id: 'c-i-c-a-k, cicak', sound_en: 'cat' }, 
+                { word_id: 'ceri', word_en: 'car', image_id: '🍒', image_en: '🚗', sound_id: 'c-e-r-i, ceri', sound_en: 'car' }, 
+                { word_id: 'cangkir', word_en: 'cup', image_id: '☕', image_en: '☕', sound_id: 'c-a-n-g-k-i-r, cangkir', sound_en: 'cup' }
+            ] }, 
+            { letter: 'd', examples: [
+                { word_id: 'domba', word_en: 'duck', image_id: '🐑', image_en: '🦆', sound_id: 'd-o-m-b-a, domba', sound_en: 'duck' }, 
+                { word_id: 'dasi', word_en: 'dog', image_id: '👔', image_en: '🐶', sound_id: 'd-a-s-i, dasi', sound_en: 'dog' }, 
+                { word_id: 'dua', word_en: 'door', image_id: '2️⃣', image_en: '🚪', sound_id: 'd-u-a, dua', sound_en: 'door' }
+            ] }, 
+            { letter: 'e', examples: [
+                { word_id: 'elang', word_en: 'egg', image_id: '🦅', image_en: '🥚', sound_id: 'e-l-a-n-g, elang', sound_en: 'egg' }, 
+                { word_id: 'empat', word_en: 'eight', image_id: '4️⃣', image_en: '8️⃣', sound_id: 'e-m-p-a-t, empat', sound_en: 'eight' }, 
+                { word_id: 'es', word_en: 'eye', image_id: '🧊', image_en: '👁️', sound_id: 'e-s, es', sound_en: 'eye' }
+            ] }, 
+            { letter: 'f', examples: [
+                { word_id: 'foto', word_en: 'fish', image_id: '📸', image_en: '🐠', sound_id: 'f-o-t-o, foto', sound_en: 'fish' }, 
+                { word_id: 'fin', word_en: 'foot', image_id: '🦈', image_en: '🦶', sound_id: 'f-i-n, fin', sound_en: 'foot' }, 
+                { word_id: 'flamingo', word_en: 'frog', image_id: '🦩', image_en: '🐸', sound_id: 'f-l-a-m-i-n-g-o, flamingo', sound_en: 'frog' }
+            ] }, 
+            { letter: 'g', examples: [
+                { word_id: 'gajah', word_en: 'goat', image_id: '🐘', image_en: '🐐', sound_id: 'g-a-j-a-h, gajah', sound_en: 'goat' }, 
+                { word_id: 'gelas', word_en: 'green', image_id: '🥛', image_en: '🟢', sound_id: 'g-e-l-a-s, gelas', sound_en: 'green' }, 
+                { word_id: 'gitar', word_en: 'girl', image_id: '🎸', image_en: '👧', sound_id: 'g-i-t-a-r, gitar', sound_en: 'girl' }
+            ] }, 
+            { letter: 'h', examples: [
+                { word_id: 'harimau', word_en: 'hat', image_id: '🐅', image_en: '👒', sound_id: 'h-a-r-i-m-a-u, harimau', sound_en: 'hat' }, 
+                { word_id: 'hati', word_en: 'hand', image_id: '❤️', image_en: '✋', sound_id: 'h-a-t-i, hati', sound_en: 'hand' }, 
+                { word_id: 'hutan', word_en: 'house', image_id: '🌳', image_en: '🏠', sound_id: 'h-u-t-a-n, hutan', sound_en: 'house' }
+            ] }, 
+            { letter: 'i', examples: [
+                { word_id: 'ikan', word_en: 'igloo', image_id: '🐠', image_en: '🧊', sound_id: 'i-k-a-n, ikan', sound_en: 'igloo' }, 
+                { word_id: 'istana', word_en: 'insect', image_id: '🏰', image_en: '🐞', sound_id: 'i-s-t-a-n-a, istana', sound_en: 'insect' }, 
+                { word_id: 'itik', word_en: 'ice', image_id: '🦆', image_en: '🧊', sound_id: 'i-t-i-k, itik', sound_en: 'ice' }
+            ] }, 
+            { letter: 'j', examples: [
+                { word_id: 'jeruk', word_en: 'jam', image_id: '🍊', image_en: '🍯', sound_id: 'j-e-r-u-k, jeruk', sound_en: 'jam' }, 
+                { word_id: 'jari', word_en: 'jacket', image_id: '👆', image_en: '🧥', sound_id: 'j-a-r-i, jari', sound_en: 'jacket' }, 
+                { word_id: 'jalan', word_en: 'jump', image_id: '🛣️', image_en: '🤸', sound_id: 'j-a-l-a-n, jalan', sound_en: 'jump' }
+            ] }, 
+            { letter: 'k', examples: [
+                { word_id: 'kunci', word_en: 'key', image_id: '🔑', image_en: '🔑', sound_id: 'k-u-n-c-i, kunci', sound_en: 'key' }, 
+                { word_id: 'layang-layang', word_en: 'kite', image_id: '🪁', image_en: '🪁', sound_id: 'l-a-y-a-n-g, layang', sound_en: 'kite' }, 
+                { word_id: 'raja', word_en: 'king', image_id: '👑', image_en: '👑', sound_id: 'r-a-j-a, raja', sound_en: 'king' }
+            ] },
+            { letter: 'l', examples: [
+                { word_id: 'lilin', word_en: 'lion', image_id: '🕯️', image_en: '🦁', sound_id: 'l-i-l-i-n, lilin', sound_en: 'lion' }, 
+                { word_id: 'lebah', word_en: 'lamp', image_id: '🐝', image_en: '💡', sound_id: 'l-e-b-a-h, lebah', sound_en: 'lamp' }, 
+                { word_id: 'liontin', word_en: 'leaf', image_id: '💎', image_en: '🍃', sound_id: 'l-i-o-n-t-i-n, liontin', sound_en: 'leaf' }
+            ] }, 
+            { 
+                letter: 'm', 
+                examples: [
+                    { word_id: 'mobil', word_en: 'milk', image_id: '🚗', image_en: '🥛', sound_id: 'm-o-b-i-l, mobil', sound_en: 'milk' }, 
+                    { word_id: 'matahari', word_en: 'moon', image_id: '☀️', image_en: '🌙', sound_id: 'm-a-t-a-h-a-r-i, matahari', sound_en: 'moon' }, 
+                    { word_id: 'meja', word_en: 'map', image_id: '🪑', image_en: '🗺️', sound_id: 'm-e-j-a, meja', sound_en: 'map' } 
+                ]
+            },
+            { letter: 'n', examples: [
+                { word_id: 'nanas', word_en: 'nose', image_id: '🍍', image_en: '👃', sound_id: 'n-a-n-a-s, nanas', sound_en: 'nose' }, 
+                { word_id: 'nasi', word_en: 'nest', image_id: '🍚', image_en: '🐦‍⬛', sound_id: 'n-a-s-i, nasi', sound_en: 'nest' }, 
+                { word_id: 'nomor', word_en: 'net', image_id: '🔢', image_en: '🕸️', sound_id: 'n-o-m-o-r, nomor', sound_en: 'net' }
+            ] }, 
+            { letter: 'o', examples: [
+                { word_id: 'obat', word_en: 'owl', image_id: '💊', image_en: '🦉', sound_id: 'o-b-a-t, obat', sound_en: 'owl' }, 
+                { word_id: 'orang', word_en: 'one', image_id: '👤', image_en: '1️⃣', sound_id: 'o-r-a-n-g, orang', sound_en: 'one' }, 
+                { word_id: 'olahraga', word_en: 'ox', image_id: '🏃', image_en: '🐂', sound_id: 'o-l-a-h-r-a-g-a, olahraga', sound_en: 'ox' }
+            ] }, 
+            { letter: 'p', examples: [
+                { word_id: 'pisang', word_en: 'pants', image_id: '🍌', image_en: '👖', sound_id: 'p-i-s-a-n-g, pisang', sound_en: 'pants' }, 
+                { word_id: 'pintu', word_en: 'pig', image_id: '🚪', image_en: '🐷', sound_id: 'p-i-n-t-u, pintu', sound_en: 'pig' }, 
+                { word_id: 'pensil', word_en: 'pot', image_id: '✏️', image_en: '🏺', sound_id: 'p-e-n-s-i-l, pensil', sound_en: 'pot' }
+            ] }, 
+            { letter: 'q', examples: [
+                { word_id: 'quran', word_en: 'queen', image_id: '🕋', image_en: '👑', sound_id: 'q-u-r-a-n, quran', sound_en: 'queen' }, 
+                { word_id: 'qasar', word_en: 'quilt', image_id: '🕌', image_en: '🛏️', sound_id: 'q-a-s-a-r, qasar', sound_en: 'quilt' }, 
+                { word_id: 'qolbu', word_en: 'question', image_id: '❤️', image_en: '❓', sound_id: 'q-o-l-b-u, qolbu', sound_en: 'question' }
+            ] }, 
+            { letter: 'r', examples: [
+                { word_id: 'roket', word_en: 'rabbit', image_id: '🚀', image_en: '🐇', sound_id: 'r-o-k-e-t, roket', sound_en: 'rabbit' }, 
+                { word_id: 'rumah', word_en: 'rain', image_id: '🏠', image_en: '🌧️', sound_id: 'r-u-m-a-h, rumah', sound_en: 'rain' }, 
+                { word_id: 'rusa', word_en: 'ring', image_id: '🦌', image_en: '💍', sound_id: 'r-u-s-a, rusa', sound_en: 'ring' }
+            ] }, 
+            { letter: 's', examples: [
+                { word_id: 'sepeda', word_en: 'sock', image_id: '🚲', image_en: '🧦', sound_id: 's-e-p-e-d-a, sepeda', sound_en: 'sock' }, 
+                { word_id: 'susu', word_en: 'sun', image_id: '🥛', image_en: '☀️', sound_id: 's-u-s-u, susu', sound_en: 'sun' }, 
+                { word_id: 'sarung', word_en: 'shoe', image_id: '🧤', image_en: '👟', sound_id: 's-a-r-u-n-g, sarung', sound_en: 'shoe' }
+            ] }, 
+            { letter: 't', examples: [
+                { word_id: 'topeng', word_en: 'toy', image_id: '🎭', image_en: '🧸', sound_id: 't-o-p-e-n-g, topeng', sound_en: 'toy' }, 
+                { word_id: 'taksi', word_en: 'ten', image_id: '🚕', image_en: '🔟', sound_id: 't-a-k-s-i, taksi', sound_en: 'ten' }, 
+                { word_id: 'tiga', word_en: 'tree', image_id: '3️⃣', image_en: '🌳', sound_id: 't-i-g-a, tiga', sound_en: 'tree' }
+            ] }, 
+            { letter: 'u', examples: [
+                { word_id: 'udang', word_en: 'umbrella', image_id: '🦐', image_en: '☂️', sound_id: 'u-d-a-n-g, udang', sound_en: 'umbrella' }, 
+                { word_id: 'ulat', word_en: 'under', image_id: '🐛', image_en: '⬇️', sound_id: 'u-l-a-t, ulat', sound_en: 'under' }, 
+                { word_id: 'uang', word_en: 'up', image_id: '💵', image_en: '⬆️', sound_id: 'u-a-n-g, uang', sound_en: 'up' }
+            ] }, 
+            { letter: 'v', examples: [
+                { word_id: 'vas', word_en: 'vase', image_id: '🏺', image_en: '🏺', sound_id: 'v-a-s, vas', sound_en: 'vase' }, 
+                { word_id: 'vaksin', word_en: 'vest', image_id: '💉', image_en: '🦺', sound_id: 'v-a-k-s-i-n, vaksin', sound_en: 'vest' }, 
+                { word_id: 'virus', word_en: 'violin', image_id: '🦠', image_en: '🎻', sound_id: 'v-i-r-u-s, virus', sound_en: 'violin' }
+            ] }, 
+            { letter: 'w', examples: [
+                { word_id: 'warna', word_en: 'watch', image_id: '🎨', image_en: '⌚', sound_id: 'w-a-r-n-a, warna', sound_en: 'watch' }, 
+                { word_id: 'waktu', word_en: 'well', image_id: '⏰', image_en: '🕳️', sound_id: 'w-a-k-t-u, waktu', sound_en: 'well' }, 
+                { word_id: 'wortel', word_en: 'window', image_id: '🥕', image_en: '🖼️', sound_id: 'w-o-r-t-e-l, wortel', sound_en: 'window' }
+            ] }, 
+            { letter: 'x', examples: [
+                { word_id: 'xilofon', word_en: 'x-ray', image_id: '🎶', image_en: '🦴', sound_id: 'x-i-l-o-f-o-n, xilofon', sound_en: 'x-ray' }, 
+                { word_id: 'xenon', word_en: 'xylophone', image_id: '⚛️', image_en: '🎶', sound_id: 'x-e-n-o-n, xenon', sound_en: 'xylophone' }, 
+                { word_id: 'x-ray', word_en: 'box', image_id: '🦴', image_en: '📦', sound_id: 'x-r-a-y, x-ray', sound_en: 'box' }
+            ] }, 
+            { letter: 'y', examples: [
+                { word_id: 'yoyo', word_en: 'yoyo', image_id: '🔘', image_en: '🔘', sound_id: 'y-o-y-o, yoyo', sound_en: 'yoyo' }, 
+                { word_id: 'yoghurt', word_en: 'yellow', image_id: '🥛', image_en: '🟡', sound_id: 'y-o-g-h-u-r-t, yoghurt', sound_en: 'yellow' }, 
+                { word_id: 'yak', word_en: 'yarn', image_id: '🐂', image_en: '🧶', sound_id: 'y-a-k, yak', sound_en: 'yarn' }
+            ] }, 
+            { letter: 'z', examples: [
+                { word_id: 'zebra', word_en: 'zipper', image_id: '🦓', image_en: '🪡', sound_id: 'z-e-b-r-a, zebra', sound_en: 'zipper' }, 
+                { word_id: 'zipper', word_en: 'zoo', image_id: '🪡', image_en: '🦒', sound_id: 'z-i-p-p-e-r, zipper', sound_en: 'zoo' }, 
+                { word_id: 'zero', word_en: 'zero', image_id: '0️⃣', image_en: '0️⃣', sound_id: 'z-e-r-o, zero', sound_en: 'zero' }
+            ] }, 
+        ];
+        
+        let shuffledCards = [];
+        let cardIndex = 0;
+        let currentCardData = null;
+        let currentLanguage = 'ID'; 
+        let isSpeaking = false; 
+        let currentMode = 'FLASHCARD'; // Status mode aplikasi
+
+        const mainLetterEl = document.getElementById('main-letter');
+        const examplesContainerEl = document.getElementById('examples-container');
+        const soundFeedbackEl = document.getElementById('sound-feedback');
+        const langIdBtn = document.getElementById('lang-id-btn');
+        const langEnBtn = document.getElementById('lang-en-btn');
+        const flashcardViewEl = document.getElementById('flashcard-view');
+        const alphabetMenuViewEl = document.getElementById('alphabet-menu-view');
+        const alphabetGridEl = document.getElementById('alphabet-grid');
+        const modeFlashcardBtn = document.getElementById('mode-flashcard-btn');
+        const modeAlphabetBtn = document.getElementById('mode-alphabet-btn');
+
+        // Fungsi utilitas
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // --- Fungsi Mode/View Switching ---
+
+        function setMode(mode) {
+            currentMode = mode;
+            
+            // Perbarui tampilan tombol mode
+            modeFlashcardBtn.classList.toggle('bg-red-500', mode === 'FLASHCARD');
+            modeFlashcardBtn.classList.toggle('text-white', mode === 'FLASHCARD');
+            modeFlashcardBtn.classList.toggle('hover:bg-red-200', mode !== 'FLASHCARD');
+            modeFlashcardBtn.classList.toggle('text-red-700', mode !== 'FLASHCARD');
+
+            modeAlphabetBtn.classList.toggle('bg-red-500', mode === 'ALPHABET');
+            modeAlphabetBtn.classList.toggle('text-white', mode === 'ALPHABET');
+            modeAlphabetBtn.classList.toggle('hover:bg-red-200', mode !== 'ALPHABET');
+            modeAlphabetBtn.classList.toggle('text-red-700', mode !== 'ALPHABET');
+
+            // Tampilkan atau sembunyikan view
+            flashcardViewEl.classList.toggle('hidden', mode === 'ALPHABET');
+            alphabetMenuViewEl.classList.toggle('hidden', mode === 'FLASHCARD');
+            
+            // Set feedback suara awal
+            soundFeedbackEl.textContent = mode === 'FLASHCARD' ? "Ayo Mulai!" : "Klik huruf untuk mendengar vokalnya.";
+            soundFeedbackEl.classList.remove('text-green-700');
+            soundFeedbackEl.classList.add('text-red-700');
+
+            if (mode === 'ALPHABET') {
+                renderAlphabetMenu();
+            } else {
+                // Panggil navigateCard(0) untuk memastikan kartu pertama dimuat saat kembali ke mode Flashcard
+                if (!currentCardData) navigateCard(0);
+            }
+        }
+
+        // --- Logika Mode Menu Alfabet ---
+
+        function renderAlphabetMenu() {
+            alphabetGridEl.innerHTML = '';
+            // Render 26 tombol huruf a-z
+            for (let i = 0; i < 26; i++) {
+                const letterCode = 'a'.charCodeAt(0) + i;
+                const letter = String.fromCharCode(letterCode);
+                
+                const button = document.createElement('div');
+                button.classList.add('alphabet-button');
+                button.textContent = letter;
+                button.dataset.letter = letter;
+                
+                // Panggil sayLetterMenu saat diklik
+                button.onclick = () => sayLetterMenu(letter, button); 
+
+                alphabetGridEl.appendChild(button);
+            }
+        }
+
+        // Fungsi bicara spesifik untuk mode menu alfabet
+        function sayLetterMenu(letter, button) {
+            if (isSpeaking) return;
+            isSpeaking = true;
+
+            soundFeedbackEl.textContent = `🔊 Mengucapkan: Huruf ${letter}`;
+            soundFeedbackEl.classList.remove('text-red-700');
+            soundFeedbackEl.classList.add('text-green-700');
+            
+            // Efek visual pada tombol yang diklik
+            button.classList.add('bg-blue-400', 'text-white', 'scale-110');
+            
+            setTimeout(() => {
+                button.classList.remove('bg-blue-400', 'text-white', 'scale-110');
+                soundFeedbackEl.textContent = "Klik huruf lain!";
+                isSpeaking = false;
+            }, 1500); 
+        }
+        
+        // --- Logika Mode Kartu Flash ---
+
+        function setLanguage(lang) {
+            currentLanguage = lang;
+            
+            // Perbarui tampilan tombol
+            if (lang === 'ID') {
+                langIdBtn.classList.add('bg-red-500', 'text-white');
+                langIdBtn.classList.remove('hover:bg-red-200', 'text-red-700');
+                langEnBtn.classList.add('hover:bg-red-200', 'text-red-700');
+                langEnBtn.classList.remove('bg-red-500', 'text-white');
+            } else {
+                langEnBtn.classList.add('bg-red-500', 'text-white');
+                langEnBtn.classList.remove('hover:bg-red-200', 'text-red-700');
+                langIdBtn.classList.add('hover:bg-red-200', 'text-red-700');
+                langIdBtn.classList.remove('bg-red-500', 'text-white');
+            }
+
+            if (currentCardData) {
+                renderCurrentCard();
+            }
+            
+            soundFeedbackEl.textContent = "Ayo Mulai!";
+            soundFeedbackEl.classList.remove('text-green-700');
+            soundFeedbackEl.classList.add('text-red-700');
+        }
+
+        function renderCurrentCard() {
+            if (!currentCardData) return;
+
+            examplesContainerEl.innerHTML = ''; 
+            
+            currentCardData.examples.forEach((example, index) => {
+                const wordToShow = (currentLanguage === 'ID') ? example.word_id : example.word_en;
+                // Logika pemilihan gambar: jika EN dan image_en tersedia, gunakan image_en. Jika tidak, gunakan image_id.
+                const imageToShow = (currentLanguage === 'EN' && example.image_en) ? example.image_en : example.image_id;
+                
+                const exampleBox = document.createElement('div');
+                exampleBox.classList.add('example-box', 'shadow-md');
+                exampleBox.onclick = (event) => sayExample(event, index); 
+                
+                exampleBox.innerHTML = `
+                    <p class="emoji-display">${imageToShow}</p>
+                    <p class="word-text">${wordToShow}</p>
+                `;
+                examplesContainerEl.appendChild(exampleBox);
+            });
+        }
+        
+        // Mengucapkan huruf utama (dipanggil saat loadNextCard)
+        function sayLetter() {
+            if (isSpeaking || !currentCardData) return;
+            isSpeaking = true;
+
+            const letter = currentCardData.letter;
+            
+            soundFeedbackEl.textContent = `🔊 Mengucapkan: Huruf ${letter}`;
+            soundFeedbackEl.classList.remove('text-red-700');
+            soundFeedbackEl.classList.add('text-green-700');
+            
+            mainLetterEl.classList.add('scale-125', 'rotate-2', 'ring-4', 'ring-red-400');
+            
+            setTimeout(() => {
+                mainLetterEl.classList.remove('scale-125', 'rotate-2', 'ring-4', 'ring-red-400');
+                soundFeedbackEl.textContent = "Klik gambar untuk mendengar kata.";
+                isSpeaking = false;
+            }, 1500); 
+        }
+
+        // Mengucapkan contoh kata (dipanggil saat klik kotak kata)
+        function sayExample(event, index) {
+            if (isSpeaking || !currentCardData) return;
+            isSpeaking = true;
+            
+            event.stopPropagation(); 
+            
+            const example = currentCardData.examples[index];
+            const soundText = currentLanguage === 'ID' ? example.sound_id : example.word_en; 
+            const langPrefix = currentLanguage === 'ID' ? 'ID' : 'EN';
+            const wordBox = event.currentTarget;
+
+            soundFeedbackEl.textContent = `🔊 Mengucapkan (${langPrefix}): ${soundText}`;
+            
+            wordBox.classList.add('bg-green-300', 'scale-[1.05]');
+            
+            setTimeout(() => {
+                wordBox.classList.remove('bg-green-300', 'scale-[1.05]');
+                soundFeedbackEl.textContent = "Klik gambar lain atau Lanjut.";
+                isSpeaking = false;
+            }, 2000); 
+        }
+
+        // Fungsi navigasi Back/Next
+        function navigateCard(direction) {
+            if (isSpeaking || currentMode !== 'FLASHCARD') return;
+
+            let currentIndex = 0; // Set nilai awal yang aman.
+
+            // FIX: Hanya mencari indeks jika currentCardData sudah diset (bukan panggilan pertama dari onload)
+            if (currentCardData && currentCardData.letter) {
+                // Cari indeks saat ini berdasarkan currentCardData
+                currentIndex = shuffledCards.findIndex(card => card.letter === currentCardData.letter);
+                // Fallback jika tidak ditemukan (seharusnya tidak terjadi)
+                if (currentIndex === -1) currentIndex = 0; 
+            }
+            // Jika currentCardData adalah null (panggilan pertama, direction 0), currentIndex tetap 0.
+
+            // Hitung indeks baru
+            let newIndex = currentIndex + direction;
+
+            // Batasi indeks di antara 0 dan total kartu - 1
+            if (newIndex >= flashcardData.length) {
+                newIndex = 0; // Kembali ke awal
+            } else if (newIndex < 0) {
+                newIndex = flashcardData.length - 1; // Kembali ke akhir
+            }
+
+            // Muat kartu baru
+            currentCardData = shuffledCards[newIndex];
+            
+            mainLetterEl.textContent = currentCardData.letter;
+            renderCurrentCard();
+            sayLetter();
+
+            // Set cardIndex untuk melacak urutan (meskipun tidak dipakai untuk navigasi langsung lagi)
+            cardIndex = newIndex + 1; 
+        }
+
+
+        function loadNextCard() {
+            // Memanggil navigateCard(1) untuk fungsionalitas tombol Lanjut
+            navigateCard(1); 
+        }
+
+        // Mulai aplikasi
+        window.onload = () => {
+            // Acak kartu saat pertama kali dimuat (ini hanya dilakukan sekali di awal)
+            shuffledCards = flashcardData.slice(); // Salin data ke shuffledCards
+            // TIDAK perlu di-shuffle lagi jika ingin urutan A-Z
+            
+            setLanguage('ID'); 
+            setMode('FLASHCARD'); // Mulai dalam mode Kartu Flash
+            // Panggil navigateCard(0) untuk menampilkan kartu pertama
+            // navigateCard(0) akan set currentCardData[0] dan memicu sayLetter.
+            navigateCard(0);
+        };
+
+    </script>
+</body>
+</html>
